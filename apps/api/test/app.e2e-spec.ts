@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -14,6 +14,13 @@ describe('API (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
   });
 
@@ -21,13 +28,57 @@ describe('API (e2e)', () => {
     await app.close();
   });
 
-  describe('GET /user', () => {
-    it('should return an array of users', async () => {
+  describe('POST /auth/register', () => {
+    it('should reject invalid registration data', async () => {
       const response = await request(app.getHttpServer())
-        .get('/user')
-        .expect(200);
+        .post('/auth/register')
+        .send({ email: 'not-an-email', password: 'short', extra: true })
+        .expect(400);
 
-      expect(Array.isArray(response.body)).toBe(true);
+      expect(response.body).toEqual(
+        expect.objectContaining({
+          statusCode: 400,
+          error: 'Bad Request',
+          path: '/auth/register',
+        }),
+      );
+      expect(response.body.message).toEqual(expect.any(Array));
+    });
+  });
+
+  describe('GET /board', () => {
+    it('should reject an unauthenticated request', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/board')
+        .expect(401);
+
+      expect(response.body).toEqual(
+        expect.objectContaining({
+          statusCode: 401,
+          message: 'Missing token',
+          error: 'Unauthorized',
+          path: '/board',
+        }),
+      );
+    });
+
+    it('should reject unauthenticated board detail requests', async () => {
+      await request(app.getHttpServer())
+        .get('/board/board-1')
+        .expect(401);
+    });
+
+    it('should reject unauthenticated board updates', async () => {
+      await request(app.getHttpServer())
+        .patch('/board/board-1')
+        .send({ title: 'Updated' })
+        .expect(401);
+    });
+
+    it('should reject unauthenticated board deletion', async () => {
+      await request(app.getHttpServer())
+        .delete('/board/board-1')
+        .expect(401);
     });
   });
 
