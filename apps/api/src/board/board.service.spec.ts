@@ -4,10 +4,13 @@ import { BoardService } from './board.service.js';
 
 describe('BoardService', () => {
   const prisma = {
-    orm: {
-      Board: {
+    client: {
+      board: {
         create: vi.fn(),
-        where: vi.fn(),
+        findMany: vi.fn(),
+        findFirst: vi.fn(),
+        update: vi.fn(),
+        delete: vi.fn(),
       },
     },
   };
@@ -19,7 +22,7 @@ describe('BoardService', () => {
   });
 
   it('creates a board for the supplied owner', async () => {
-    prisma.orm.Board.create.mockResolvedValue({
+    prisma.client.board.create.mockResolvedValue({
       id: 'board-1',
       title: 'Roadmap',
       ownerId: 'user-1',
@@ -33,9 +36,11 @@ describe('BoardService', () => {
       ownerId: 'user-1',
     });
 
-    expect(prisma.orm.Board.create).toHaveBeenCalledWith({
-      title: 'Roadmap',
-      ownerId: 'user-1',
+    expect(prisma.client.board.create).toHaveBeenCalledWith({
+      data: {
+        title: 'Roadmap',
+        ownerId: 'user-1',
+      },
     });
   });
 
@@ -43,13 +48,13 @@ describe('BoardService', () => {
     const boards = [
       { id: 'board-1', title: 'Roadmap', ownerId: 'user-1' },
     ];
-    prisma.orm.Board.where.mockReturnValue({
-      all: vi.fn().mockResolvedValue(boards),
-    });
+    prisma.client.board.findMany.mockResolvedValue(boards);
 
     await expect(service.findAll('user-1')).resolves.toEqual(boards);
-    expect(prisma.orm.Board.where).toHaveBeenCalledWith({
-      ownerId: 'user-1',
+    expect(prisma.client.board.findMany).toHaveBeenCalledWith({
+      where: {
+        ownerId: 'user-1',
+      },
     });
   });
 
@@ -59,21 +64,19 @@ describe('BoardService', () => {
       title: 'Roadmap',
       ownerId: 'user-1',
     };
-    prisma.orm.Board.where.mockReturnValue({
-      first: vi.fn().mockResolvedValue(board),
-    });
+    prisma.client.board.findFirst.mockResolvedValue(board);
 
     await expect(service.findOne('user-1', 'board-1')).resolves.toEqual(board);
-    expect(prisma.orm.Board.where).toHaveBeenCalledWith({
-      id: 'board-1',
-      ownerId: 'user-1',
+    expect(prisma.client.board.findFirst).toHaveBeenCalledWith({
+      where: {
+        id: 'board-1',
+        ownerId: 'user-1',
+      },
     });
   });
 
   it('throws when the board is missing or belongs to another user', async () => {
-    prisma.orm.Board.where.mockReturnValue({
-      first: vi.fn().mockResolvedValue(null),
-    });
+    prisma.client.board.findFirst.mockResolvedValue(null);
 
     await expect(
       service.findOne('user-1', 'board-missing'),
@@ -87,32 +90,31 @@ describe('BoardService', () => {
       ownerId: 'user-1',
     };
     const updated = { ...board, title: 'New title' };
-    const first = vi.fn().mockResolvedValue(board);
-    const update = vi.fn().mockResolvedValue(updated);
-    prisma.orm.Board.where.mockReturnValue({ first, update });
+    prisma.client.board.findFirst.mockResolvedValue(board);
+    prisma.client.board.update.mockResolvedValue(updated);
 
     await expect(
       service.update('user-1', 'board-1', { title: 'New title' }),
     ).resolves.toEqual(updated);
 
-    expect(prisma.orm.Board.where).toHaveBeenLastCalledWith({
-      id: 'board-1',
-      ownerId: 'user-1',
+    expect(prisma.client.board.update).toHaveBeenCalledWith({
+      where: { id: 'board-1' },
+      data: { title: 'New title' },
     });
-    expect(update).toHaveBeenCalledWith({ title: 'New title' });
   });
 
   it('deletes an owned board', async () => {
-    const first = vi.fn().mockResolvedValue({
+    prisma.client.board.findFirst.mockResolvedValue({
       id: 'board-1',
       ownerId: 'user-1',
     });
-    const remove = vi.fn().mockResolvedValue(undefined);
-    prisma.orm.Board.where.mockReturnValue({ first, delete: remove });
+    prisma.client.board.delete.mockResolvedValue(undefined);
 
     await expect(
       service.remove('user-1', 'board-1'),
     ).resolves.toBeUndefined();
-    expect(remove).toHaveBeenCalledOnce();
+    expect(prisma.client.board.delete).toHaveBeenCalledWith({
+      where: { id: 'board-1' },
+    });
   });
 });

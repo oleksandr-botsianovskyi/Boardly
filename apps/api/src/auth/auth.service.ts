@@ -14,7 +14,9 @@ export class AuthService {
   ) {}
 
   async validateUser(email: string, password: string): Promise<AuthUser> {
-    const user = await this.prisma.orm.User.where({ email }).first();
+    const user = await this.prisma.client.user.findUnique({
+      where: { email },
+    });
 
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException('Invalid credentials');
@@ -40,9 +42,11 @@ export class AuthService {
   async register(dto: RegisterDto) {
     const passwordHash = await argon2.hash(dto.password);
 
-    const user = await this.prisma.orm.User.create({
-      email: dto.email,
-      passwordHash,
+    const user = await this.prisma.client.user.create({
+      data: {
+        email: dto.email,
+        passwordHash,
+      },
     });
 
     return {

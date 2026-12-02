@@ -8,21 +8,24 @@ export class BoardService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(ownerId: string, dto: CreateBoardDto) {
-    return this.prisma.orm.Board.create({
-      title: dto.title,
-      ownerId,
+    return this.prisma.client.board.create({
+      data: {
+        title: dto.title,
+        ownerId,
+      },
     });
   }
 
   async findAll(ownerId: string) {
-    return this.prisma.orm.Board.where({ ownerId }).all();
+    return this.prisma.client.board.findMany({
+      where: { ownerId },
+    });
   }
 
   async findOne(ownerId: string, boardId: string) {
-    const board = await this.prisma.orm.Board.where({
-      id: boardId,
-      ownerId,
-    }).first();
+    const board = await this.prisma.client.board.findFirst({
+      where: { id: boardId, ownerId },
+    });
 
     if (!board) {
       throw new NotFoundException('Board not found');
@@ -34,18 +37,17 @@ export class BoardService {
   async update(ownerId: string, boardId: string, dto: UpdateBoardDto) {
     await this.findOne(ownerId, boardId);
 
-    return this.prisma.orm.Board.where({
-      id: boardId,
-      ownerId,
-    }).update(dto);
+    return this.prisma.client.board.update({
+      where: { id: boardId },
+      data: dto,
+    });
   }
 
   async remove(ownerId: string, boardId: string) {
     await this.findOne(ownerId, boardId);
 
-    await this.prisma.orm.Board.where({
-      id: boardId,
-      ownerId,
-    }).delete();
+    await this.prisma.client.board.delete({
+      where: { id: boardId },
+    });
   }
 }

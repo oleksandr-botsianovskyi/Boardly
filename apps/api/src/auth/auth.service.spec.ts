@@ -10,9 +10,9 @@ vi.mock('argon2', () => ({
 
 describe('AuthService', () => {
   const prisma = {
-    orm: {
-      User: {
-        where: vi.fn(),
+    client: {
+      user: {
+        findUnique: vi.fn(),
         create: vi.fn(),
       },
     },
@@ -29,9 +29,7 @@ describe('AuthService', () => {
   });
 
   it('rejects unknown users', async () => {
-    prisma.orm.User.where.mockReturnValue({
-      first: vi.fn().mockResolvedValue(null),
-    });
+    prisma.client.user.findUnique.mockResolvedValue(null);
 
     await expect(
       service.validateUser('missing@example.com', 'password'),
@@ -39,12 +37,10 @@ describe('AuthService', () => {
   });
 
   it('rejects users with an invalid password', async () => {
-    prisma.orm.User.where.mockReturnValue({
-      first: vi.fn().mockResolvedValue({
-        id: 'user-1',
-        email: 'user@example.com',
-        passwordHash: 'stored-hash',
-      }),
+    prisma.client.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      email: 'user@example.com',
+      passwordHash: 'stored-hash',
     });
     vi.mocked(argon2.verify).mockResolvedValue(false);
 
@@ -54,12 +50,10 @@ describe('AuthService', () => {
   });
 
   it('returns an authenticated user after password verification', async () => {
-    prisma.orm.User.where.mockReturnValue({
-      first: vi.fn().mockResolvedValue({
-        id: 'user-1',
-        email: 'user@example.com',
-        passwordHash: 'stored-hash',
-      }),
+    prisma.client.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      email: 'user@example.com',
+      passwordHash: 'stored-hash',
     });
     vi.mocked(argon2.verify).mockResolvedValue(true);
 
@@ -93,7 +87,7 @@ describe('AuthService', () => {
 
   it('hashes the password and creates a user during registration', async () => {
     vi.mocked(argon2.hash).mockResolvedValue('password-hash');
-    prisma.orm.User.create.mockResolvedValue({
+    prisma.client.user.create.mockResolvedValue({
       id: 'user-1',
       email: 'new@example.com',
     });
@@ -109,9 +103,11 @@ describe('AuthService', () => {
     });
 
     expect(argon2.hash).toHaveBeenCalledWith('password');
-    expect(prisma.orm.User.create).toHaveBeenCalledWith({
-      email: 'new@example.com',
-      passwordHash: 'password-hash',
+    expect(prisma.client.user.create).toHaveBeenCalledWith({
+      data: {
+        email: 'new@example.com',
+        passwordHash: 'password-hash',
+      },
     });
   });
 });
