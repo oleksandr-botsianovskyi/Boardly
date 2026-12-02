@@ -3,23 +3,64 @@ services:
     image: postgres:18-alpine
     container_name: boardly-postgres
     restart: unless-stopped
-
     environment:
       POSTGRES_USER: boardly
       POSTGRES_PASSWORD: boardly_dev_password
       POSTGRES_DB: boardly
-
     ports:
       - "5432:5432"
-
     volumes:
       - boardly_postgres_data:/var/lib/postgresql
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U boardly -d boardly"]
       interval: 5s
       timeout: 5s
       retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: boardly-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://boardly:boardly_dev_password@postgres:5432/boardly
+      PORT: 3001
+      JWT_SECRET: boardly-local-development-secret
+      JWT_EXPIRES_IN: 600
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/board').then(r=>process.exit(r.status===401?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: boardly-web
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   boardly_postgres_data:
