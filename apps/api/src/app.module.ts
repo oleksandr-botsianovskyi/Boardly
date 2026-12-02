@@ -6,6 +6,7 @@ import { BoardModule } from './board/board.module.js';
 import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ColumnModule } from './column/column.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -23,6 +24,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     TaskModule,
     BoardModule,
     AuthModule,
+    ColumnModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })

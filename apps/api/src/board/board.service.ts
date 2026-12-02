@@ -1,11 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { BoardAccessService } from './board-access.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBoardDto } from './dto/create-board.dto.js';
 import { UpdateBoardDto } from './dto/update-board.dto.js';
 
 @Injectable()
 export class BoardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly boardAccessService: BoardAccessService,
+  ) {}
 
   async create(ownerId: string, dto: CreateBoardDto) {
     return this.prisma.client.board.create({
@@ -23,15 +27,7 @@ export class BoardService {
   }
 
   async findOne(ownerId: string, boardId: string) {
-    const board = await this.prisma.client.board.findFirst({
-      where: { id: boardId, ownerId },
-    });
-
-    if (!board) {
-      throw new NotFoundException('Board not found');
-    }
-
-    return board;
+    return this.boardAccessService.findAccessibleBoard(ownerId, boardId);
   }
 
   async update(ownerId: string, boardId: string, dto: UpdateBoardDto) {

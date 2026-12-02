@@ -7,11 +7,11 @@ import {
 
 export class LoginDto {
   @IsEmail()
-  @MaxLength(256)
+  @MaxLength(254)
   email: string;
 
   @IsString()
   @IsNotEmpty()
-  @MaxLength(256)
+  @MaxLength(72)
   password: string;
 }

@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BoardAccessService } from './board-access.service.js';
 import { BoardService } from './board.service.js';
 
 describe('BoardService', () => {
@@ -14,11 +15,17 @@ describe('BoardService', () => {
       },
     },
   };
+  const boardAccessService = {
+    findAccessibleBoard: vi.fn(),
+  };
   let service: BoardService;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    service = new BoardService(prisma as never);
+    service = new BoardService(
+      prisma as never,
+      boardAccessService as unknown as BoardAccessService,
+    );
   });
 
   it('creates a board for the supplied owner', async () => {
@@ -64,19 +71,19 @@ describe('BoardService', () => {
       title: 'Roadmap',
       ownerId: 'user-1',
     };
-    prisma.client.board.findFirst.mockResolvedValue(board);
+    boardAccessService.findAccessibleBoard.mockResolvedValue(board);
 
     await expect(service.findOne('user-1', 'board-1')).resolves.toEqual(board);
-    expect(prisma.client.board.findFirst).toHaveBeenCalledWith({
-      where: {
-        id: 'board-1',
-        ownerId: 'user-1',
-      },
-    });
+    expect(boardAccessService.findAccessibleBoard).toHaveBeenCalledWith(
+      'user-1',
+      'board-1',
+    );
   });
 
   it('throws when the board is missing or belongs to another user', async () => {
-    prisma.client.board.findFirst.mockResolvedValue(null);
+    boardAccessService.findAccessibleBoard.mockRejectedValue(
+      new NotFoundException('Board not found'),
+    );
 
     await expect(
       service.findOne('user-1', 'board-missing'),
@@ -90,7 +97,7 @@ describe('BoardService', () => {
       ownerId: 'user-1',
     };
     const updated = { ...board, title: 'New title' };
-    prisma.client.board.findFirst.mockResolvedValue(board);
+    boardAccessService.findAccessibleBoard.mockResolvedValue(board);
     prisma.client.board.update.mockResolvedValue(updated);
 
     await expect(
@@ -104,7 +111,7 @@ describe('BoardService', () => {
   });
 
   it('deletes an owned board', async () => {
-    prisma.client.board.findFirst.mockResolvedValue({
+    boardAccessService.findAccessibleBoard.mockResolvedValue({
       id: 'board-1',
       ownerId: 'user-1',
     });
