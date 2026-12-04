@@ -38,6 +38,7 @@ describe('ColumnService', () => {
       id: 'column-1',
       title: 'In progress',
       boardId: 'board-1',
+      createdById: 'user-1',
       position: 3,
     };
     prisma.client.column.create.mockResolvedValue(createdColumn);
@@ -52,6 +53,7 @@ describe('ColumnService', () => {
     );
     expect(prisma.client.column.create).toHaveBeenCalledWith({
       data: {
+        createdById: 'user-1',
         title: 'In progress',
         boardId: 'board-1',
         position: 3,

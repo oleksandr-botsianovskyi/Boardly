@@ -1,26 +1,41 @@
 import { Injectable } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto.js';
-import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { ColumnAccessService } from '../column/column-access.service.js';
 
 @Injectable()
 export class TaskService {
-  create(createTaskDto: CreateTaskDto) {
-    return 'This action adds a new task';
-  }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly columnAccessService: ColumnAccessService,
+  ) {}
 
-  findAll() {
-    return `This action returns all task`;
-  }
+  async create(
+    ownerId: string,
+    boardId: string,
+    columnId: string,
+    dto: CreateTaskDto,
+  ) {
+    await this.columnAccessService.findAccessibleColumn(
+      ownerId,
+      boardId,
+      columnId,
+    );
 
-  findOne(id: number) {
-    return `This action returns a #${id} task`;
-  }
+    const lastTask = await this.prisma.client.task.findFirst({
+      where: { columnId },
+      orderBy: { position: 'desc' },
+      select: { position: true },
+    });
 
-  update(id: number, updateTaskDto: UpdateTaskDto) {
-    return `This action updates a #${id} task`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} task`;
+    return this.prisma.client.task.create({
+      data: {
+        createdById: ownerId,
+        title: dto.title,
+        description: dto.description,
+        columnId,
+        position: (lastTask?.position ?? -1) + 1,
+      },
+    });
   }
 }

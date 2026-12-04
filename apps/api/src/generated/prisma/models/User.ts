@@ -202,6 +202,7 @@ export type UserWhereInput = {
   reviewedTasks?: Prisma.TaskListRelationFilter
   assignedTasks?: Prisma.TaskListRelationFilter
   ownedBoards?: Prisma.BoardListRelationFilter
+  createdColumns?: Prisma.ColumnListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -216,6 +217,7 @@ export type UserOrderByWithRelationInput = {
   reviewedTasks?: Prisma.TaskOrderByRelationAggregateInput
   assignedTasks?: Prisma.TaskOrderByRelationAggregateInput
   ownedBoards?: Prisma.BoardOrderByRelationAggregateInput
+  createdColumns?: Prisma.ColumnOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -233,6 +235,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reviewedTasks?: Prisma.TaskListRelationFilter
   assignedTasks?: Prisma.TaskListRelationFilter
   ownedBoards?: Prisma.BoardListRelationFilter
+  createdColumns?: Prisma.ColumnListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -273,6 +276,7 @@ export type UserCreateInput = {
   reviewedTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
   ownedBoards?: Prisma.BoardCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -287,6 +291,7 @@ export type UserUncheckedCreateInput = {
   reviewedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
   ownedBoards?: Prisma.BoardUncheckedCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -301,6 +306,7 @@ export type UserUpdateInput = {
   reviewedTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
   ownedBoards?: Prisma.BoardUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -315,6 +321,7 @@ export type UserUncheckedUpdateInput = {
   reviewedTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   ownedBoards?: Prisma.BoardUncheckedUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -413,6 +420,20 @@ export type UserUpdateOneRequiredWithoutOwnedBoardsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOwnedBoardsInput, Prisma.UserUpdateWithoutOwnedBoardsInput>, Prisma.UserUncheckedUpdateWithoutOwnedBoardsInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedColumnsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedColumnsInput, Prisma.UserUncheckedCreateWithoutCreatedColumnsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedColumnsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedColumnsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedColumnsInput, Prisma.UserUncheckedCreateWithoutCreatedColumnsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedColumnsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedColumnsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedColumnsInput, Prisma.UserUpdateWithoutCreatedColumnsInput>, Prisma.UserUncheckedUpdateWithoutCreatedColumnsInput>
+}
+
 export type UserCreateNestedOneWithoutCreatedTasksInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedTasksInput, Prisma.UserUncheckedCreateWithoutCreatedTasksInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedTasksInput
@@ -470,6 +491,7 @@ export type UserCreateWithoutOwnedBoardsInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   reviewedTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdColumns?: Prisma.ColumnCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedBoardsInput = {
@@ -483,6 +505,7 @@ export type UserUncheckedCreateWithoutOwnedBoardsInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdColumns?: Prisma.ColumnUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedBoardsInput = {
@@ -512,6 +535,7 @@ export type UserUpdateWithoutOwnedBoardsInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   reviewedTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdColumns?: Prisma.ColumnUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedBoardsInput = {
@@ -525,6 +549,79 @@ export type UserUncheckedUpdateWithoutOwnedBoardsInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdColumns?: Prisma.ColumnUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutCreatedColumnsInput = {
+  id?: string
+  email: string
+  username?: string | null
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  reviewedTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  ownedBoards?: Prisma.BoardCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutCreatedColumnsInput = {
+  id?: string
+  email: string
+  username?: string | null
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  ownedBoards?: Prisma.BoardUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutCreatedColumnsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedColumnsInput, Prisma.UserUncheckedCreateWithoutCreatedColumnsInput>
+}
+
+export type UserUpsertWithoutCreatedColumnsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedColumnsInput, Prisma.UserUncheckedUpdateWithoutCreatedColumnsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedColumnsInput, Prisma.UserUncheckedCreateWithoutCreatedColumnsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedColumnsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedColumnsInput, Prisma.UserUncheckedUpdateWithoutCreatedColumnsInput>
+}
+
+export type UserUpdateWithoutCreatedColumnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  reviewedTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  ownedBoards?: Prisma.BoardUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedColumnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  ownedBoards?: Prisma.BoardUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutCreatedTasksInput = {
@@ -538,6 +635,7 @@ export type UserCreateWithoutCreatedTasksInput = {
   reviewedTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
   ownedBoards?: Prisma.BoardCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -551,6 +649,7 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   reviewedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
   ownedBoards?: Prisma.BoardUncheckedCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -569,6 +668,7 @@ export type UserCreateWithoutReviewedTasksInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
   ownedBoards?: Prisma.BoardCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReviewedTasksInput = {
@@ -582,6 +682,7 @@ export type UserUncheckedCreateWithoutReviewedTasksInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
   ownedBoards?: Prisma.BoardUncheckedCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReviewedTasksInput = {
@@ -600,6 +701,7 @@ export type UserCreateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   reviewedTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
   ownedBoards?: Prisma.BoardCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -613,6 +715,7 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
   ownedBoards?: Prisma.BoardUncheckedCreateNestedManyWithoutOwnerInput
+  createdColumns?: Prisma.ColumnUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -642,6 +745,7 @@ export type UserUpdateWithoutCreatedTasksInput = {
   reviewedTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
   ownedBoards?: Prisma.BoardUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -655,6 +759,7 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   reviewedTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   ownedBoards?: Prisma.BoardUncheckedUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutReviewedTasksInput = {
@@ -679,6 +784,7 @@ export type UserUpdateWithoutReviewedTasksInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
   ownedBoards?: Prisma.BoardUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedTasksInput = {
@@ -692,6 +798,7 @@ export type UserUncheckedUpdateWithoutReviewedTasksInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   ownedBoards?: Prisma.BoardUncheckedUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutAssignedTasksInput = {
@@ -716,6 +823,7 @@ export type UserUpdateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   reviewedTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
   ownedBoards?: Prisma.BoardUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -729,6 +837,7 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
   ownedBoards?: Prisma.BoardUncheckedUpdateManyWithoutOwnerNestedInput
+  createdColumns?: Prisma.ColumnUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 
@@ -741,6 +850,7 @@ export type UserCountOutputType = {
   reviewedTasks: number
   assignedTasks: number
   ownedBoards: number
+  createdColumns: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -748,6 +858,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reviewedTasks?: boolean | UserCountOutputTypeCountReviewedTasksArgs
   assignedTasks?: boolean | UserCountOutputTypeCountAssignedTasksArgs
   ownedBoards?: boolean | UserCountOutputTypeCountOwnedBoardsArgs
+  createdColumns?: boolean | UserCountOutputTypeCountCreatedColumnsArgs
 }
 
 /**
@@ -788,6 +899,13 @@ export type UserCountOutputTypeCountOwnedBoardsArgs<ExtArgs extends runtime.Type
   where?: Prisma.BoardWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedColumnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ColumnWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -801,6 +919,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reviewedTasks?: boolean | Prisma.User$reviewedTasksArgs<ExtArgs>
   assignedTasks?: boolean | Prisma.User$assignedTasksArgs<ExtArgs>
   ownedBoards?: boolean | Prisma.User$ownedBoardsArgs<ExtArgs>
+  createdColumns?: boolean | Prisma.User$createdColumnsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -840,6 +959,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reviewedTasks?: boolean | Prisma.User$reviewedTasksArgs<ExtArgs>
   assignedTasks?: boolean | Prisma.User$assignedTasksArgs<ExtArgs>
   ownedBoards?: boolean | Prisma.User$ownedBoardsArgs<ExtArgs>
+  createdColumns?: boolean | Prisma.User$createdColumnsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -852,6 +972,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reviewedTasks: Prisma.$TaskPayload<ExtArgs>[]
     assignedTasks: Prisma.$TaskPayload<ExtArgs>[]
     ownedBoards: Prisma.$BoardPayload<ExtArgs>[]
+    createdColumns: Prisma.$ColumnPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1259,6 +1380,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reviewedTasks<T extends Prisma.User$reviewedTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTasks<T extends Prisma.User$assignedTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ownedBoards<T extends Prisma.User$ownedBoardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedBoardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdColumns<T extends Prisma.User$createdColumnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdColumnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1781,6 +1903,30 @@ export type User$ownedBoardsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.BoardScalarFieldEnum | Prisma.BoardScalarFieldEnum[]
+}
+
+/**
+ * User.createdColumns
+ */
+export type User$createdColumnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Column
+   */
+  select?: Prisma.ColumnSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Column
+   */
+  omit?: Prisma.ColumnOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ColumnInclude<ExtArgs> | null
+  where?: Prisma.ColumnWhereInput
+  orderBy?: Prisma.ColumnOrderByWithRelationInput | Prisma.ColumnOrderByWithRelationInput[]
+  cursor?: Prisma.ColumnWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ColumnScalarFieldEnum | Prisma.ColumnScalarFieldEnum[]
 }
 
 /**

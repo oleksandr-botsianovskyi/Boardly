@@ -11,11 +11,7 @@ export class ColumnService {
     private readonly boardAccessService: BoardAccessService,
   ) {}
 
-  async create(
-    ownerId: string,
-    boardId: string,
-    dto: CreateColumnDto,
-  ) {
+  async create(ownerId: string, boardId: string, dto: CreateColumnDto) {
     await this.boardAccessService.findAccessibleBoard(ownerId, boardId);
 
     const lastColumn = await this.prisma.client.column.findFirst({
@@ -26,6 +22,7 @@ export class ColumnService {
 
     return this.prisma.client.column.create({
       data: {
+        createdById: ownerId,
         title: dto.title,
         boardId,
         position: (lastColumn?.position ?? -1) + 1,

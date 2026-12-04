@@ -90,6 +90,17 @@ describe('API (e2e)', () => {
     });
   });
 
+  describe('POST /board/:boardId/columns/:columnId/tasks', () => {
+    it('should reject unauthenticated task creation', async () => {
+      await request(app.getHttpServer())
+        .post(
+          '/board/018f47a1-7b6c-7abc-8def-123456789abc/columns/018f47a1-7b6c-7abc-8def-123456789abd/tasks',
+        )
+        .send({ title: 'Review PR' })
+        .expect(401);
+    });
+  });
+
   describe('GET /non-existent-route', () => {
     it('should return a standardized 404 response', async () => {
       const response = await request(app.getHttpServer())

@@ -39,6 +39,7 @@ export type ColumnMinAggregateOutputType = {
   title: string | null
   position: number | null
   boardId: string | null
+  createdById: string | null
 }
 
 export type ColumnMaxAggregateOutputType = {
@@ -46,6 +47,7 @@ export type ColumnMaxAggregateOutputType = {
   title: string | null
   position: number | null
   boardId: string | null
+  createdById: string | null
 }
 
 export type ColumnCountAggregateOutputType = {
@@ -53,6 +55,7 @@ export type ColumnCountAggregateOutputType = {
   title: number
   position: number
   boardId: number
+  createdById: number
   _all: number
 }
 
@@ -70,6 +73,7 @@ export type ColumnMinAggregateInputType = {
   title?: true
   position?: true
   boardId?: true
+  createdById?: true
 }
 
 export type ColumnMaxAggregateInputType = {
@@ -77,6 +81,7 @@ export type ColumnMaxAggregateInputType = {
   title?: true
   position?: true
   boardId?: true
+  createdById?: true
 }
 
 export type ColumnCountAggregateInputType = {
@@ -84,6 +89,7 @@ export type ColumnCountAggregateInputType = {
   title?: true
   position?: true
   boardId?: true
+  createdById?: true
   _all?: true
 }
 
@@ -178,6 +184,7 @@ export type ColumnGroupByOutputType = {
   title: string
   position: number
   boardId: string
+  createdById: string
   _count: ColumnCountAggregateOutputType | null
   _avg: ColumnAvgAggregateOutputType | null
   _sum: ColumnSumAggregateOutputType | null
@@ -208,6 +215,8 @@ export type ColumnWhereInput = {
   title?: Prisma.StringFilter<"Column"> | string
   position?: Prisma.IntFilter<"Column"> | number
   boardId?: Prisma.UuidFilter<"Column"> | string
+  createdById?: Prisma.UuidFilter<"Column"> | string
+  createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   board?: Prisma.XOR<Prisma.BoardScalarRelationFilter, Prisma.BoardWhereInput>
   tasks?: Prisma.TaskListRelationFilter
 }
@@ -217,6 +226,8 @@ export type ColumnOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   position?: Prisma.SortOrder
   boardId?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
+  createdBy?: Prisma.UserOrderByWithRelationInput
   board?: Prisma.BoardOrderByWithRelationInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
 }
@@ -229,6 +240,8 @@ export type ColumnWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Column"> | string
   position?: Prisma.IntFilter<"Column"> | number
   boardId?: Prisma.UuidFilter<"Column"> | string
+  createdById?: Prisma.UuidFilter<"Column"> | string
+  createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   board?: Prisma.XOR<Prisma.BoardScalarRelationFilter, Prisma.BoardWhereInput>
   tasks?: Prisma.TaskListRelationFilter
 }, "id">
@@ -238,6 +251,7 @@ export type ColumnOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   position?: Prisma.SortOrder
   boardId?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
   _count?: Prisma.ColumnCountOrderByAggregateInput
   _avg?: Prisma.ColumnAvgOrderByAggregateInput
   _max?: Prisma.ColumnMaxOrderByAggregateInput
@@ -253,12 +267,14 @@ export type ColumnScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Column"> | string
   position?: Prisma.IntWithAggregatesFilter<"Column"> | number
   boardId?: Prisma.UuidWithAggregatesFilter<"Column"> | string
+  createdById?: Prisma.UuidWithAggregatesFilter<"Column"> | string
 }
 
 export type ColumnCreateInput = {
   id?: string
   title: string
   position: number
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedColumnsInput
   board: Prisma.BoardCreateNestedOneWithoutColumnsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutColumnInput
 }
@@ -268,6 +284,7 @@ export type ColumnUncheckedCreateInput = {
   title: string
   position: number
   boardId: string
+  createdById: string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutColumnInput
 }
 
@@ -275,6 +292,7 @@ export type ColumnUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedColumnsNestedInput
   board?: Prisma.BoardUpdateOneRequiredWithoutColumnsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutColumnNestedInput
 }
@@ -284,6 +302,7 @@ export type ColumnUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
   boardId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutColumnNestedInput
 }
 
@@ -292,6 +311,7 @@ export type ColumnCreateManyInput = {
   title: string
   position: number
   boardId: string
+  createdById: string
 }
 
 export type ColumnUpdateManyMutationInput = {
@@ -305,6 +325,7 @@ export type ColumnUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
   boardId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ColumnListRelationFilter = {
@@ -322,6 +343,7 @@ export type ColumnCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   position?: Prisma.SortOrder
   boardId?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
 }
 
 export type ColumnAvgOrderByAggregateInput = {
@@ -333,6 +355,7 @@ export type ColumnMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   position?: Prisma.SortOrder
   boardId?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
 }
 
 export type ColumnMinOrderByAggregateInput = {
@@ -340,6 +363,7 @@ export type ColumnMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   position?: Prisma.SortOrder
   boardId?: Prisma.SortOrder
+  createdById?: Prisma.SortOrder
 }
 
 export type ColumnSumOrderByAggregateInput = {
@@ -349,6 +373,48 @@ export type ColumnSumOrderByAggregateInput = {
 export type ColumnScalarRelationFilter = {
   is?: Prisma.ColumnWhereInput
   isNot?: Prisma.ColumnWhereInput
+}
+
+export type ColumnCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.ColumnCreateWithoutCreatedByInput, Prisma.ColumnUncheckedCreateWithoutCreatedByInput> | Prisma.ColumnCreateWithoutCreatedByInput[] | Prisma.ColumnUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ColumnCreateOrConnectWithoutCreatedByInput | Prisma.ColumnCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.ColumnCreateManyCreatedByInputEnvelope
+  connect?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+}
+
+export type ColumnUncheckedCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.ColumnCreateWithoutCreatedByInput, Prisma.ColumnUncheckedCreateWithoutCreatedByInput> | Prisma.ColumnCreateWithoutCreatedByInput[] | Prisma.ColumnUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ColumnCreateOrConnectWithoutCreatedByInput | Prisma.ColumnCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.ColumnCreateManyCreatedByInputEnvelope
+  connect?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+}
+
+export type ColumnUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ColumnCreateWithoutCreatedByInput, Prisma.ColumnUncheckedCreateWithoutCreatedByInput> | Prisma.ColumnCreateWithoutCreatedByInput[] | Prisma.ColumnUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ColumnCreateOrConnectWithoutCreatedByInput | Prisma.ColumnCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.ColumnUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.ColumnUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.ColumnCreateManyCreatedByInputEnvelope
+  set?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  disconnect?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  delete?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  connect?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  update?: Prisma.ColumnUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.ColumnUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.ColumnUpdateManyWithWhereWithoutCreatedByInput | Prisma.ColumnUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.ColumnScalarWhereInput | Prisma.ColumnScalarWhereInput[]
+}
+
+export type ColumnUncheckedUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ColumnCreateWithoutCreatedByInput, Prisma.ColumnUncheckedCreateWithoutCreatedByInput> | Prisma.ColumnCreateWithoutCreatedByInput[] | Prisma.ColumnUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.ColumnCreateOrConnectWithoutCreatedByInput | Prisma.ColumnCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.ColumnUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.ColumnUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.ColumnCreateManyCreatedByInputEnvelope
+  set?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  disconnect?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  delete?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  connect?: Prisma.ColumnWhereUniqueInput | Prisma.ColumnWhereUniqueInput[]
+  update?: Prisma.ColumnUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.ColumnUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.ColumnUpdateManyWithWhereWithoutCreatedByInput | Prisma.ColumnUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.ColumnScalarWhereInput | Prisma.ColumnScalarWhereInput[]
 }
 
 export type ColumnCreateNestedManyWithoutBoardInput = {
@@ -415,10 +481,64 @@ export type ColumnUpdateOneRequiredWithoutTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ColumnUpdateToOneWithWhereWithoutTasksInput, Prisma.ColumnUpdateWithoutTasksInput>, Prisma.ColumnUncheckedUpdateWithoutTasksInput>
 }
 
+export type ColumnCreateWithoutCreatedByInput = {
+  id?: string
+  title: string
+  position: number
+  board: Prisma.BoardCreateNestedOneWithoutColumnsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutColumnInput
+}
+
+export type ColumnUncheckedCreateWithoutCreatedByInput = {
+  id?: string
+  title: string
+  position: number
+  boardId: string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutColumnInput
+}
+
+export type ColumnCreateOrConnectWithoutCreatedByInput = {
+  where: Prisma.ColumnWhereUniqueInput
+  create: Prisma.XOR<Prisma.ColumnCreateWithoutCreatedByInput, Prisma.ColumnUncheckedCreateWithoutCreatedByInput>
+}
+
+export type ColumnCreateManyCreatedByInputEnvelope = {
+  data: Prisma.ColumnCreateManyCreatedByInput | Prisma.ColumnCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type ColumnUpsertWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.ColumnWhereUniqueInput
+  update: Prisma.XOR<Prisma.ColumnUpdateWithoutCreatedByInput, Prisma.ColumnUncheckedUpdateWithoutCreatedByInput>
+  create: Prisma.XOR<Prisma.ColumnCreateWithoutCreatedByInput, Prisma.ColumnUncheckedCreateWithoutCreatedByInput>
+}
+
+export type ColumnUpdateWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.ColumnWhereUniqueInput
+  data: Prisma.XOR<Prisma.ColumnUpdateWithoutCreatedByInput, Prisma.ColumnUncheckedUpdateWithoutCreatedByInput>
+}
+
+export type ColumnUpdateManyWithWhereWithoutCreatedByInput = {
+  where: Prisma.ColumnScalarWhereInput
+  data: Prisma.XOR<Prisma.ColumnUpdateManyMutationInput, Prisma.ColumnUncheckedUpdateManyWithoutCreatedByInput>
+}
+
+export type ColumnScalarWhereInput = {
+  AND?: Prisma.ColumnScalarWhereInput | Prisma.ColumnScalarWhereInput[]
+  OR?: Prisma.ColumnScalarWhereInput[]
+  NOT?: Prisma.ColumnScalarWhereInput | Prisma.ColumnScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Column"> | string
+  title?: Prisma.StringFilter<"Column"> | string
+  position?: Prisma.IntFilter<"Column"> | number
+  boardId?: Prisma.UuidFilter<"Column"> | string
+  createdById?: Prisma.UuidFilter<"Column"> | string
+}
+
 export type ColumnCreateWithoutBoardInput = {
   id?: string
   title: string
   position: number
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedColumnsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutColumnInput
 }
 
@@ -426,6 +546,7 @@ export type ColumnUncheckedCreateWithoutBoardInput = {
   id?: string
   title: string
   position: number
+  createdById: string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutColumnInput
 }
 
@@ -455,20 +576,11 @@ export type ColumnUpdateManyWithWhereWithoutBoardInput = {
   data: Prisma.XOR<Prisma.ColumnUpdateManyMutationInput, Prisma.ColumnUncheckedUpdateManyWithoutBoardInput>
 }
 
-export type ColumnScalarWhereInput = {
-  AND?: Prisma.ColumnScalarWhereInput | Prisma.ColumnScalarWhereInput[]
-  OR?: Prisma.ColumnScalarWhereInput[]
-  NOT?: Prisma.ColumnScalarWhereInput | Prisma.ColumnScalarWhereInput[]
-  id?: Prisma.UuidFilter<"Column"> | string
-  title?: Prisma.StringFilter<"Column"> | string
-  position?: Prisma.IntFilter<"Column"> | number
-  boardId?: Prisma.UuidFilter<"Column"> | string
-}
-
 export type ColumnCreateWithoutTasksInput = {
   id?: string
   title: string
   position: number
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedColumnsInput
   board: Prisma.BoardCreateNestedOneWithoutColumnsInput
 }
 
@@ -477,6 +589,7 @@ export type ColumnUncheckedCreateWithoutTasksInput = {
   title: string
   position: number
   boardId: string
+  createdById: string
 }
 
 export type ColumnCreateOrConnectWithoutTasksInput = {
@@ -499,10 +612,42 @@ export type ColumnUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedColumnsNestedInput
   board?: Prisma.BoardUpdateOneRequiredWithoutColumnsNestedInput
 }
 
 export type ColumnUncheckedUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  boardId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ColumnCreateManyCreatedByInput = {
+  id?: string
+  title: string
+  position: number
+  boardId: string
+}
+
+export type ColumnUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  board?: Prisma.BoardUpdateOneRequiredWithoutColumnsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutColumnNestedInput
+}
+
+export type ColumnUncheckedUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  boardId?: Prisma.StringFieldUpdateOperationsInput | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutColumnNestedInput
+}
+
+export type ColumnUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
@@ -513,12 +658,14 @@ export type ColumnCreateManyBoardInput = {
   id?: string
   title: string
   position: number
+  createdById: string
 }
 
 export type ColumnUpdateWithoutBoardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedColumnsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutColumnNestedInput
 }
 
@@ -526,6 +673,7 @@ export type ColumnUncheckedUpdateWithoutBoardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutColumnNestedInput
 }
 
@@ -533,6 +681,7 @@ export type ColumnUncheckedUpdateManyWithoutBoardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -571,6 +720,8 @@ export type ColumnSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   title?: boolean
   position?: boolean
   boardId?: boolean
+  createdById?: boolean
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.Column$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.ColumnCountOutputTypeDefaultArgs<ExtArgs>
@@ -581,6 +732,8 @@ export type ColumnSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   position?: boolean
   boardId?: boolean
+  createdById?: boolean
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["column"]>
 
@@ -589,6 +742,8 @@ export type ColumnSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   position?: boolean
   boardId?: boolean
+  createdById?: boolean
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["column"]>
 
@@ -597,24 +752,29 @@ export type ColumnSelectScalar = {
   title?: boolean
   position?: boolean
   boardId?: boolean
+  createdById?: boolean
 }
 
-export type ColumnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "position" | "boardId", ExtArgs["result"]["column"]>
+export type ColumnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "position" | "boardId" | "createdById", ExtArgs["result"]["column"]>
 export type ColumnInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.Column$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.ColumnCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ColumnIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>
 }
 export type ColumnIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   board?: boolean | Prisma.BoardDefaultArgs<ExtArgs>
 }
 
 export type $ColumnPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Column"
   objects: {
+    createdBy: Prisma.$UserPayload<ExtArgs>
     board: Prisma.$BoardPayload<ExtArgs>
     tasks: Prisma.$TaskPayload<ExtArgs>[]
   }
@@ -623,6 +783,7 @@ export type $ColumnPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     title: string
     position: number
     boardId: string
+    createdById: string
   }, ExtArgs["result"]["column"]>
   composites: {}
 }
@@ -1017,6 +1178,7 @@ readonly fields: ColumnFieldRefs;
  */
 export interface Prisma__ColumnClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   board<T extends Prisma.BoardDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BoardDefaultArgs<ExtArgs>>): Prisma.Prisma__BoardClient<runtime.Types.Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tasks<T extends Prisma.Column$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Column$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1052,6 +1214,7 @@ export interface ColumnFieldRefs {
   readonly title: Prisma.FieldRef<"Column", 'String'>
   readonly position: Prisma.FieldRef<"Column", 'Int'>
   readonly boardId: Prisma.FieldRef<"Column", 'String'>
+  readonly createdById: Prisma.FieldRef<"Column", 'String'>
 }
     
 

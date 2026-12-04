@@ -8,18 +8,19 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(uuid(7)) @db.Uuid
-  email         String   @unique
-  username      String?
-  name          String?
-  passwordHash  String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique
+  username     String?
+  name         String?
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  createdTasks  Task[]   @relation("TaskCreator")
-  reviewedTasks Task[]   @relation("TaskReviewer")
-  assignedTasks Task[]   @relation("TaskAssignee")
-  ownedBoards   Board[]  @relation("BoardOwner")
+  createdTasks   Task[]   @relation("TaskCreator")
+  reviewedTasks  Task[]   @relation("TaskReviewer")
+  assignedTasks  Task[]   @relation("TaskAssignee")
+  ownedBoards    Board[]  @relation("BoardOwner")
+  createdColumns Column[] @relation("ColumnCreator")
 }
 
 model Board {
@@ -34,10 +35,12 @@ model Board {
 }
 
 model Column {
-  id       String @id @default(uuid(7)) @db.Uuid
-  title    String
-  position Int
-  boardId  String @db.Uuid
+  id          String @id @default(uuid(7)) @db.Uuid
+  title       String
+  position    Int
+  boardId     String @db.Uuid
+  createdById String @db.Uuid
+  createdBy   User   @relation("ColumnCreator", fields: [createdById], references: [id])
 
   board Board  @relation("BoardColumns", fields: [boardId], references: [id], onDelete: Cascade)
   tasks Task[] @relation("ColumnTasks")

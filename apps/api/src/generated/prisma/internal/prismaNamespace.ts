@@ -783,7 +783,8 @@ export const ColumnScalarFieldEnum = {
   id: 'id',
   title: 'title',
   position: 'position',
-  boardId: 'boardId'
+  boardId: 'boardId',
+  createdById: 'createdById'
 } as const
 
 export type ColumnScalarFieldEnum = (typeof ColumnScalarFieldEnum)[keyof typeof ColumnScalarFieldEnum]
