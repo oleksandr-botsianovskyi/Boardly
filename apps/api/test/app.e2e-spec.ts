@@ -101,6 +101,16 @@ describe('API (e2e)', () => {
     });
   });
 
+  describe('GET /board/:boardId/columns/:columnId/tasks', () => {
+    it('should reject unauthenticated task list requests', async () => {
+      await request(app.getHttpServer())
+        .get(
+          '/board/018f47a1-7b6c-7abc-8def-123456789abc/columns/018f47a1-7b6c-7abc-8def-123456789abd/tasks',
+        )
+        .expect(401);
+    });
+  });
+
   describe('GET /non-existent-route', () => {
     it('should return a standardized 404 response', async () => {
       const response = await request(app.getHttpServer())
