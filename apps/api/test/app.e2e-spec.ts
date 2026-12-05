@@ -1,12 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication<App>;
+  let prisma: PrismaService;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -14,6 +17,7 @@ describe('API (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    prisma = app.get(PrismaService);
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -108,6 +112,119 @@ describe('API (e2e)', () => {
           '/board/018f47a1-7b6c-7abc-8def-123456789abc/columns/018f47a1-7b6c-7abc-8def-123456789abd/tasks',
         )
         .expect(401);
+    });
+  });
+
+  describe('PATCH /board/:boardId/columns/:columnId/tasks/:taskId/move', () => {
+    it('moves a task and reorders both columns', async () => {
+      const email = `task-move-${randomUUID()}@example.com`;
+      const password = 'test-password-123';
+      let userId: string | undefined;
+      let boardId: string | undefined;
+
+      try {
+        const registration = await request(app.getHttpServer())
+          .post('/auth/register')
+          .send({ email, password })
+          .expect(201);
+        userId = registration.body.id as string;
+
+        const login = await request(app.getHttpServer())
+          .post('/auth/login')
+          .send({ email, password })
+          .expect(200);
+        const token = login.body.accessToken as string;
+        const auth = { Authorization: `Bearer ${token}` };
+
+        const board = await request(app.getHttpServer())
+          .post('/board')
+          .set(auth)
+          .send({ title: 'Move task E2E' })
+          .expect(201);
+        boardId = board.body.id as string;
+
+        const sourceColumn = await request(app.getHttpServer())
+          .post(`/board/${boardId}/columns`)
+          .set(auth)
+          .send({ title: 'To do' })
+          .expect(201);
+        const targetColumn = await request(app.getHttpServer())
+          .post(`/board/${boardId}/columns`)
+          .set(auth)
+          .send({ title: 'In progress' })
+          .expect(201);
+
+        const taskToMove = await request(app.getHttpServer())
+          .post(
+            `/board/${boardId}/columns/${sourceColumn.body.id}/tasks`,
+          )
+          .set(auth)
+          .send({ title: 'Move me' })
+          .expect(201);
+        const remainingSourceTask = await request(app.getHttpServer())
+          .post(
+            `/board/${boardId}/columns/${sourceColumn.body.id}/tasks`,
+          )
+          .set(auth)
+          .send({ title: 'Stay here' })
+          .expect(201);
+        const existingTargetTask = await request(app.getHttpServer())
+          .post(
+            `/board/${boardId}/columns/${targetColumn.body.id}/tasks`,
+          )
+          .set(auth)
+          .send({ title: 'Already here' })
+          .expect(201);
+
+        const moved = await request(app.getHttpServer())
+          .patch(
+            `/board/${boardId}/columns/${sourceColumn.body.id}/tasks/${taskToMove.body.id}/move`,
+          )
+          .set(auth)
+          .send({ targetColumnId: targetColumn.body.id, position: 1 })
+          .expect(200);
+
+        expect(moved.body).toEqual(
+          expect.objectContaining({
+            id: taskToMove.body.id,
+            columnId: targetColumn.body.id,
+            position: 1,
+          }),
+        );
+
+        const sourceTasks = await request(app.getHttpServer())
+          .get(`/board/${boardId}/columns/${sourceColumn.body.id}/tasks`)
+          .set(auth)
+          .expect(200);
+        expect(sourceTasks.body).toEqual([
+          expect.objectContaining({
+            id: remainingSourceTask.body.id,
+            position: 0,
+          }),
+        ]);
+
+        const targetTasks = await request(app.getHttpServer())
+          .get(`/board/${boardId}/columns/${targetColumn.body.id}/tasks`)
+          .set(auth)
+          .expect(200);
+        expect(targetTasks.body).toEqual([
+          expect.objectContaining({
+            id: existingTargetTask.body.id,
+            position: 0,
+          }),
+          expect.objectContaining({
+            id: taskToMove.body.id,
+            position: 1,
+          }),
+        ]);
+      } finally {
+        if (boardId) {
+          await prisma.client.board.delete({ where: { id: boardId } });
+        }
+        if (userId) {
+          await prisma.client.user.delete({ where: { id: userId } });
+        }
+      }
     });
   });
 

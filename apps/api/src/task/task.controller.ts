@@ -17,6 +17,7 @@ import type { AuthenticatedRequest } from '../auth/types/authenticated-request.j
 import { TaskService } from './task.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { MoveTaskDto } from './dto/move-task.dto.js';
 
 @UseGuards(JwtAuthGuard)
 @Controller('board/:boardId/columns/:columnId/tasks')
@@ -104,6 +105,35 @@ export class TaskController {
     @Body() dto: UpdateTaskDto,
   ) {
     return this.taskService.update(req.user.id, boardId, columnId, taskId, dto);
+  }
+
+  @Patch(':taskId/move')
+  move(
+    @Req() req: AuthenticatedRequest,
+    @Param(
+      'boardId',
+      new ParseUUIDPipe({
+        version: 'all',
+      }),
+    )
+    boardId: string,
+    @Param(
+      'columnId',
+      new ParseUUIDPipe({
+        version: 'all',
+      }),
+    )
+    columnId: string,
+    @Param(
+      'taskId',
+      new ParseUUIDPipe({
+        version: 'all',
+      }),
+    )
+    taskId: string,
+    @Body() dto: MoveTaskDto,
+  ) {
+    return this.taskService.move(req.user.id, boardId, columnId, taskId, dto);
   }
 
   @Delete(':taskId')

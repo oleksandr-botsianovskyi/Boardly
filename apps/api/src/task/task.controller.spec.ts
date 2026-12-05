@@ -12,6 +12,7 @@ describe('TaskController', () => {
     findOne: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
+    move: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -126,6 +127,32 @@ describe('TaskController', () => {
       'board-1',
       'column-1',
       'task-1',
+    );
+  });
+
+  it('passes the source route and destination to move', async () => {
+    const dto = { targetColumnId: 'column-2', position: 1 };
+    const task = { id: 'task-1', columnId: 'column-2', position: 1 };
+    taskService.move.mockResolvedValue(task);
+
+    await expect(
+      controller.move(
+        {
+          user: { id: 'user-1', email: 'user@example.com' },
+        } as never,
+        'board-1',
+        'column-1',
+        'task-1',
+        dto,
+      ),
+    ).resolves.toEqual(task);
+
+    expect(taskService.move).toHaveBeenCalledWith(
+      'user-1',
+      'board-1',
+      'column-1',
+      'task-1',
+      dto,
     );
   });
 });

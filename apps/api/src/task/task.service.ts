@@ -1,8 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ColumnAccessService } from '../column/column-access.service.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { MoveTaskDto } from './dto/move-task.dto.js';
 
 @Injectable()
 export class TaskService {
@@ -88,6 +93,79 @@ export class TaskService {
     return this.prisma.client.task.update({
       where: { id: taskId },
       data: { title: dto.title, description: dto.description },
+    });
+  }
+
+  async move(
+    ownerId: string,
+    boardId: string,
+    columnId: string,
+    taskId: string,
+    dto: MoveTaskDto,
+  ) {
+    const task = await this.findOne(ownerId, boardId, columnId, taskId);
+
+    if (dto.targetColumnId !== columnId) {
+      await this.columnAccessService.findAccessibleColumn(
+        ownerId,
+        boardId,
+        dto.targetColumnId,
+      );
+    }
+
+    return this.prisma.client.$transaction(async (tx) => {
+      const sourceTasks = await tx.task.findMany({
+        where: { columnId },
+        orderBy: {
+          position: 'asc',
+        },
+      });
+
+      const targetTasks =
+        dto.targetColumnId === columnId
+          ? sourceTasks
+          : await tx.task.findMany({
+              where: { columnId: dto.targetColumnId },
+              orderBy: { position: 'asc' },
+            });
+
+      const sourceAfterMove = sourceTasks.filter((item) => item.id !== taskId);
+      const targetAfterMove =
+        dto.targetColumnId === columnId
+          ? [...sourceAfterMove]
+          : [...targetTasks];
+
+      if (dto.position > targetAfterMove.length) {
+        throw new BadRequestException('Position is out of range');
+      }
+
+      targetAfterMove.splice(dto.position, 0, task);
+
+      if (dto.targetColumnId !== columnId) {
+        for (const [position, item] of sourceAfterMove.entries()) {
+          await tx.task.update({
+            where: { id: item.id },
+            data: { position },
+          });
+        }
+      }
+
+      let movedTask = task;
+
+      for (const [position, item] of targetAfterMove.entries()) {
+        const updatedTask = await tx.task.update({
+          where: { id: item.id },
+          data:
+            item.id === taskId && dto.targetColumnId !== columnId
+              ? { columnId: dto.targetColumnId, position }
+              : { position },
+        });
+
+        if (item.id === taskId) {
+          movedTask = updatedTask;
+        }
+      }
+      return movedTask;
     });
   }
 
