@@ -13,9 +13,10 @@ describe('JwtAuthGuard', () => {
     guard = new JwtAuthGuard(jwt as never);
   });
 
-  function createContext(authorization?: string) {
+  function createContext(authorization?: string, accessToken?: string) {
     const request = {
       headers: authorization ? { authorization } : {},
+      cookies: accessToken ? { accessToken } : {},
     };
     const context = {
       switchToHttp: () => ({
@@ -38,6 +39,28 @@ describe('JwtAuthGuard', () => {
     const { context } = createContext('Basic token');
 
     await expect(guard.canActivate(context)).rejects.toThrow('Missing token');
+  });
+
+  it('authenticates with the access-token cookie', async () => {
+    jwt.verifyAsync.mockResolvedValue({
+      sub: 'user-1',
+      email: 'user@example.com',
+    });
+    const { context } = createContext(undefined, 'cookie-token');
+
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(jwt.verifyAsync).toHaveBeenCalledWith('cookie-token');
+  });
+
+  it('prefers the access-token cookie when both credentials are present', async () => {
+    jwt.verifyAsync.mockResolvedValue({
+      sub: 'user-1',
+      email: 'user@example.com',
+    });
+    const { context } = createContext('Bearer header-token', 'cookie-token');
+
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(jwt.verifyAsync).toHaveBeenCalledWith('cookie-token');
   });
 
   it('rejects an invalid token', async () => {

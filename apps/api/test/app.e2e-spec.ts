@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -18,6 +19,7 @@ describe('API (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     prisma = app.get(PrismaService);
+    app.use(cookieParser());
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -67,9 +69,7 @@ describe('API (e2e)', () => {
     });
 
     it('should reject unauthenticated board detail requests', async () => {
-      await request(app.getHttpServer())
-        .get('/board/board-1')
-        .expect(401);
+      await request(app.getHttpServer()).get('/board/board-1').expect(401);
     });
 
     it('should reject unauthenticated board updates', async () => {
@@ -80,9 +80,7 @@ describe('API (e2e)', () => {
     });
 
     it('should reject unauthenticated board deletion', async () => {
-      await request(app.getHttpServer())
-        .delete('/board/board-1')
-        .expect(401);
+      await request(app.getHttpServer()).delete('/board/board-1').expect(401);
     });
   });
 
@@ -133,46 +131,58 @@ describe('API (e2e)', () => {
           .post('/auth/login')
           .send({ email, password })
           .expect(200);
-        const token = login.body.accessToken as string;
-        const auth = { Authorization: `Bearer ${token}` };
+        expect(login.body).toEqual({ message: 'Success login' });
+
+        const setCookies = login.headers['set-cookie'];
+        expect(setCookies).toBeDefined();
+        const accessCookie = setCookies?.find((cookie) =>
+          cookie.startsWith('accessToken='),
+        );
+        const refreshCookie = setCookies?.find((cookie) =>
+          cookie.startsWith('refreshToken='),
+        );
+        expect(accessCookie).toContain('HttpOnly');
+        expect(accessCookie).toContain('SameSite=Lax');
+        expect(refreshCookie).toContain('HttpOnly');
+        expect(refreshCookie).toContain('Path=/auth');
+        expect(refreshCookie).toContain('Max-Age=604800');
+
+        const accessCookieHeader = accessCookie?.split(';', 1)[0];
+        if (!accessCookieHeader) {
+          throw new Error('Login did not set the access-token cookie');
+        }
 
         const board = await request(app.getHttpServer())
           .post('/board')
-          .set(auth)
+          .set('Cookie', accessCookieHeader)
           .send({ title: 'Move task E2E' })
           .expect(201);
         boardId = board.body.id as string;
 
         const sourceColumn = await request(app.getHttpServer())
           .post(`/board/${boardId}/columns`)
-          .set(auth)
+          .set('Cookie', accessCookieHeader)
           .send({ title: 'To do' })
           .expect(201);
         const targetColumn = await request(app.getHttpServer())
           .post(`/board/${boardId}/columns`)
-          .set(auth)
+          .set('Cookie', accessCookieHeader)
           .send({ title: 'In progress' })
           .expect(201);
 
         const taskToMove = await request(app.getHttpServer())
-          .post(
-            `/board/${boardId}/columns/${sourceColumn.body.id}/tasks`,
-          )
-          .set(auth)
+          .post(`/board/${boardId}/columns/${sourceColumn.body.id}/tasks`)
+          .set('Cookie', accessCookieHeader)
           .send({ title: 'Move me' })
           .expect(201);
         const remainingSourceTask = await request(app.getHttpServer())
-          .post(
-            `/board/${boardId}/columns/${sourceColumn.body.id}/tasks`,
-          )
-          .set(auth)
+          .post(`/board/${boardId}/columns/${sourceColumn.body.id}/tasks`)
+          .set('Cookie', accessCookieHeader)
           .send({ title: 'Stay here' })
           .expect(201);
         const existingTargetTask = await request(app.getHttpServer())
-          .post(
-            `/board/${boardId}/columns/${targetColumn.body.id}/tasks`,
-          )
-          .set(auth)
+          .post(`/board/${boardId}/columns/${targetColumn.body.id}/tasks`)
+          .set('Cookie', accessCookieHeader)
           .send({ title: 'Already here' })
           .expect(201);
 
@@ -180,7 +190,7 @@ describe('API (e2e)', () => {
           .patch(
             `/board/${boardId}/columns/${sourceColumn.body.id}/tasks/${taskToMove.body.id}/move`,
           )
-          .set(auth)
+          .set('Cookie', accessCookieHeader)
           .send({ targetColumnId: targetColumn.body.id, position: 1 })
           .expect(200);
 
@@ -194,7 +204,7 @@ describe('API (e2e)', () => {
 
         const sourceTasks = await request(app.getHttpServer())
           .get(`/board/${boardId}/columns/${sourceColumn.body.id}/tasks`)
-          .set(auth)
+          .set('Cookie', accessCookieHeader)
           .expect(200);
         expect(sourceTasks.body).toEqual([
           expect.objectContaining({
@@ -205,7 +215,7 @@ describe('API (e2e)', () => {
 
         const targetTasks = await request(app.getHttpServer())
           .get(`/board/${boardId}/columns/${targetColumn.body.id}/tasks`)
-          .set(auth)
+          .set('Cookie', accessCookieHeader)
           .expect(200);
         expect(targetTasks.body).toEqual([
           expect.objectContaining({

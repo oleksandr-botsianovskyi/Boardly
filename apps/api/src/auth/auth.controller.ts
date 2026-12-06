@@ -26,12 +26,23 @@ export class AuthController {
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const { accessToken } = await this.authService.login(dto);
+    const { accessToken, refreshToken } = await this.authService.login(dto);
+
+    const refreshMaxAge =
+      Number(process.env.JWT_REFRESH_EXPIRES_IN ?? 604800) * 1000;
 
     response.cookie('accessToken', accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
+    });
+
+    response.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/auth',
+      maxAge: refreshMaxAge,
     });
 
     return { message: 'Success login' };

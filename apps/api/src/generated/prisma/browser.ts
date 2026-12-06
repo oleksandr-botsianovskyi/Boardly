@@ -37,3 +37,8 @@ export type Column = Prisma.ColumnModel
  * 
  */
 export type Task = Prisma.TaskModel
+/**
+ * Model RefreshToken
+ * 
+ */
+export type RefreshToken = Prisma.RefreshTokenModel
