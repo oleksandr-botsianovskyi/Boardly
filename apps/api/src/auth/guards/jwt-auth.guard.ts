@@ -20,9 +20,12 @@ export class JwtAuthGuard implements CanActivate {
       .switchToHttp()
       .getRequest<Request & { user?: AuthUser }>();
 
-    const [type, token] = request.headers.authorization?.split(' ') ?? [];
+    const cookieToken = request.cookies?.accessToken;
+    const [type, bearerToken] = request.headers.authorization?.split(' ') ?? [];
 
-    if (type !== 'Bearer' || !token) {
+    const token = cookieToken || (type === 'Bearer' ? bearerToken : undefined);
+
+    if (!token) {
       throw new UnauthorizedException('Missing token');
     }
 

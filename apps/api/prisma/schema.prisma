@@ -16,11 +16,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  createdTasks   Task[]   @relation("TaskCreator")
-  reviewedTasks  Task[]   @relation("TaskReviewer")
-  assignedTasks  Task[]   @relation("TaskAssignee")
-  ownedBoards    Board[]  @relation("BoardOwner")
-  createdColumns Column[] @relation("ColumnCreator")
+  createdTasks   Task[]         @relation("TaskCreator")
+  reviewedTasks  Task[]         @relation("TaskReviewer")
+  assignedTasks  Task[]         @relation("TaskAssignee")
+  ownedBoards    Board[]        @relation("BoardOwner")
+  createdColumns Column[]       @relation("ColumnCreator")
+  refreshTokens  RefreshToken[] @relation("RefreshTokens")
 }
 
 model Board {
@@ -66,4 +67,17 @@ model Task {
   column    Column @relation("ColumnTasks", fields: [columnId], references: [id], onDelete: Cascade)
 
   @@index([columnId, position])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation("RefreshTokens", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
