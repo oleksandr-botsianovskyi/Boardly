@@ -25,6 +25,7 @@ describe('AuthService', () => {
       refreshToken: {
         findUnique: vi.fn(),
         create: vi.fn(),
+        updateMany: vi.fn(),
       },
       $transaction: vi.fn(),
     },
@@ -230,6 +231,28 @@ describe('AuthService', () => {
       UnauthorizedException,
     );
     expect(prisma.client.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('revokes only the refresh token presented at logout', async () => {
+    await expect(
+      service.logout('logout-refresh-token'),
+    ).resolves.toBeUndefined();
+
+    expect(prisma.client.refreshToken.updateMany).toHaveBeenCalledWith({
+      where: {
+        tokenHash: createHash('sha256')
+          .update('logout-refresh-token')
+          .digest('hex'),
+        revokedAt: null,
+      },
+      data: { revokedAt: expect.any(Date) },
+    });
+  });
+
+  it('does nothing at logout when the refresh cookie is missing', async () => {
+    await expect(service.logout(undefined)).resolves.toBeUndefined();
+
+    expect(prisma.client.refreshToken.updateMany).not.toHaveBeenCalled();
   });
 
   it('rejects reuse when another request already rotated the token', async () => {

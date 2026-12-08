@@ -56,7 +56,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     const { accessToken, refreshToken } = await this.authService.refresh(
-      request.cookies?.RefreshToken,
+      request.cookies?.refreshToken,
     );
 
     const refreshMaxAge =
@@ -85,7 +85,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    await this.authService.logout(request.cookies?.RefreshToken);
+    await this.authService.logout(request.cookies?.refreshToken);
 
     const cookieOptions = {
       httpOnly: true,

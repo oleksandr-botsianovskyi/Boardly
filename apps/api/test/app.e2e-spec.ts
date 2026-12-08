@@ -52,6 +52,101 @@ describe('API (e2e)', () => {
     });
   });
 
+  describe('refresh-token session lifecycle', () => {
+    it('logs in, rotates the refresh token, and revokes it on logout', async () => {
+      const email = `auth-session-${randomUUID()}@example.com`;
+      const password = 'test-password-123';
+      let userId: string | undefined;
+
+      try {
+        const registration = await request(app.getHttpServer())
+          .post('/auth/register')
+          .send({ email, password })
+          .expect(201);
+        userId = registration.body.id as string;
+
+        const login = await request(app.getHttpServer())
+          .post('/auth/login')
+          .send({ email, password })
+          .expect(200);
+        expect(login.body).toEqual({ message: 'Success login' });
+        expect(login.body).not.toHaveProperty('accessToken');
+        expect(login.body).not.toHaveProperty('refreshToken');
+
+        const loginCookies = login.headers['set-cookie'] ?? [];
+        const initialAccessCookie = loginCookies.find((cookie) =>
+          cookie.startsWith('accessToken='),
+        );
+        const initialRefreshCookie = loginCookies.find((cookie) =>
+          cookie.startsWith('refreshToken='),
+        );
+        if (!initialAccessCookie || !initialRefreshCookie) {
+          throw new Error('Login did not set both auth cookies');
+        }
+
+        const initialRefreshCookieHeader = initialRefreshCookie.split(
+          ';',
+          1,
+        )[0];
+        const refresh = await request(app.getHttpServer())
+          .post('/auth/refresh')
+          .set('Cookie', initialRefreshCookieHeader)
+          .expect(200);
+        expect(refresh.body).toEqual({ message: 'Session refreshed' });
+        expect(refresh.body).not.toHaveProperty('accessToken');
+        expect(refresh.body).not.toHaveProperty('refreshToken');
+
+        const rotatedCookies = refresh.headers['set-cookie'] ?? [];
+        const rotatedAccessCookie = rotatedCookies.find((cookie) =>
+          cookie.startsWith('accessToken='),
+        );
+        const rotatedRefreshCookie = rotatedCookies.find((cookie) =>
+          cookie.startsWith('refreshToken='),
+        );
+        if (!rotatedAccessCookie || !rotatedRefreshCookie) {
+          throw new Error('Refresh did not rotate both auth cookies');
+        }
+        expect(rotatedRefreshCookie.split(';', 1)[0]).not.toBe(
+          initialRefreshCookieHeader,
+        );
+
+        await request(app.getHttpServer())
+          .post('/auth/refresh')
+          .set('Cookie', initialRefreshCookieHeader)
+          .expect(401);
+
+        const newCookieHeader = [rotatedAccessCookie, rotatedRefreshCookie]
+          .map((cookie) => cookie.split(';', 1)[0])
+          .join('; ');
+        const logout = await request(app.getHttpServer())
+          .post('/auth/logout')
+          .set('Cookie', newCookieHeader)
+          .expect(200);
+        expect(logout.body).toEqual({ message: 'Logged out' });
+
+        const clearedCookies = logout.headers['set-cookie'] ?? [];
+        expect(
+          clearedCookies.find((cookie) => cookie.startsWith('accessToken=')),
+        ).toContain('accessToken=;');
+        expect(
+          clearedCookies.find((cookie) => cookie.startsWith('refreshToken=')),
+        ).toContain('refreshToken=;');
+        expect(
+          clearedCookies.find((cookie) => cookie.startsWith('refreshToken=')),
+        ).toContain('Path=/auth');
+
+        await request(app.getHttpServer())
+          .post('/auth/refresh')
+          .set('Cookie', rotatedRefreshCookie.split(';', 1)[0])
+          .expect(401);
+      } finally {
+        if (userId) {
+          await prisma.client.user.delete({ where: { id: userId } });
+        }
+      }
+    });
+  });
+
   describe('GET /board', () => {
     it('should reject an unauthenticated request', async () => {
       const response = await request(app.getHttpServer())
