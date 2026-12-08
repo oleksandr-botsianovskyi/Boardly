@@ -52,6 +52,46 @@ describe('API (e2e)', () => {
     });
   });
 
+  describe('GET /auth/me', () => {
+    it('requires an access cookie and returns the authenticated user', async () => {
+      await request(app.getHttpServer()).get('/auth/me').expect(401);
+
+      const email = `auth-me-${randomUUID()}@example.com`;
+      const password = 'test-password-123';
+      let userId: string | undefined;
+
+      try {
+        const registration = await request(app.getHttpServer())
+          .post('/auth/register')
+          .send({ email, password })
+          .expect(201);
+        userId = registration.body.id as string;
+
+        const login = await request(app.getHttpServer())
+          .post('/auth/login')
+          .send({ email, password })
+          .expect(200);
+        const accessCookie = (login.headers['set-cookie'] ?? []).find(
+          (cookie) => cookie.startsWith('accessToken='),
+        );
+        if (!accessCookie) {
+          throw new Error('Login did not set the access-token cookie');
+        }
+
+        const response = await request(app.getHttpServer())
+          .get('/auth/me')
+          .set('Cookie', accessCookie.split(';', 1)[0])
+          .expect(200);
+
+        expect(response.body).toEqual({ id: userId, email });
+      } finally {
+        if (userId) {
+          await prisma.client.user.delete({ where: { id: userId } });
+        }
+      }
+    });
+  });
+
   describe('refresh-token session lifecycle', () => {
     it('logs in, rotates the refresh token, and revokes it on logout', async () => {
       const email = `auth-session-${randomUUID()}@example.com`;

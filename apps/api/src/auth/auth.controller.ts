@@ -1,16 +1,20 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Request, Response } from 'express';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { AuthUser } from './types/auth-user.js';
 
 @Controller('auth')
 export class AuthController {
@@ -100,5 +104,11 @@ export class AuthController {
     });
 
     return { message: 'Logged out' };
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  me(@Req() request: Request & { user: AuthUser }) {
+    return request.user;
   }
 }
