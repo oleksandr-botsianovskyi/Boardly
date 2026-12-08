@@ -18,7 +18,10 @@ import { TaskService } from './task.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { MoveTaskDto } from './dto/move-task.dto.js';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Tasks')
+@ApiCookieAuth('accessToken')
 @UseGuards(JwtAuthGuard)
 @Controller('board/:boardId/columns/:columnId/tasks')
 export class TaskController {

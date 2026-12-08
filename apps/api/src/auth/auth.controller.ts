@@ -14,8 +14,10 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
-import { AuthUser } from './types/auth-user.js';
+import type { AuthUser } from './types/auth-user.js';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -55,6 +57,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth('refreshToken')
   async refresh(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
@@ -85,6 +88,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth('refreshToken')
   async logout(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
@@ -108,6 +112,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
+  @ApiCookieAuth('accessToken')
   me(@Req() request: Request & { user: AuthUser }) {
     return request.user;
   }

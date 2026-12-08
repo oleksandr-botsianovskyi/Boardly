@@ -16,7 +16,10 @@ import { CreateBoardDto } from './dto/create-board.dto.js';
 import { UpdateBoardDto } from './dto/update-board.dto.js';
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Boards')
+@ApiCookieAuth('accessToken')
 @UseGuards(JwtAuthGuard)
 @Controller('board')
 export class BoardController {

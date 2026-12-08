@@ -17,7 +17,10 @@ import type { AuthenticatedRequest } from '../auth/types/authenticated-request.j
 import { ColumnService } from './column.service.js';
 import { CreateColumnDto } from './dto/create-column.dto.js';
 import { UpdateColumnDto } from './dto/update-column.dto.js';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Columns')
+@ApiCookieAuth('accessToken')
 @UseGuards(JwtAuthGuard)
 @Controller('board/:boardId/columns')
 export class ColumnController {
