@@ -136,6 +136,17 @@ describe('ColumnService', () => {
     });
   });
 
+  it('does not update a column when the user cannot access the board', async () => {
+    boardAccessService.findAccessibleBoard.mockRejectedValue(
+      new NotFoundException('Board not found'),
+    );
+
+    await expect(
+      service.update('user-2', 'board-1', 'column-1', { title: 'No access' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.client.column.update).not.toHaveBeenCalled();
+  });
+
   it('deletes a column on the owned board', async () => {
     prisma.client.column.findFirst.mockResolvedValue({
       id: 'column-1',
@@ -150,5 +161,16 @@ describe('ColumnService', () => {
     expect(prisma.client.column.delete).toHaveBeenCalledWith({
       where: { id: 'column-1' },
     });
+  });
+
+  it('does not delete a column when the user cannot access the board', async () => {
+    boardAccessService.findAccessibleBoard.mockRejectedValue(
+      new NotFoundException('Board not found'),
+    );
+
+    await expect(
+      service.remove('user-2', 'board-1', 'column-1'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.client.column.delete).not.toHaveBeenCalled();
   });
 });

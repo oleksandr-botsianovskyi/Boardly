@@ -52,9 +52,7 @@ describe('BoardService', () => {
   });
 
   it('returns only boards owned by the supplied user', async () => {
-    const boards = [
-      { id: 'board-1', title: 'Roadmap', ownerId: 'user-1' },
-    ];
+    const boards = [{ id: 'board-1', title: 'Roadmap', ownerId: 'user-1' }];
     prisma.client.board.findMany.mockResolvedValue(boards);
 
     await expect(service.findAll('user-1')).resolves.toEqual(boards);
@@ -110,6 +108,17 @@ describe('BoardService', () => {
     });
   });
 
+  it('does not update a board the user cannot access', async () => {
+    boardAccessService.findAccessibleBoard.mockRejectedValue(
+      new NotFoundException('Board not found'),
+    );
+
+    await expect(
+      service.update('user-2', 'board-1', { title: 'Unauthorized edit' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.client.board.update).not.toHaveBeenCalled();
+  });
+
   it('deletes an owned board', async () => {
     boardAccessService.findAccessibleBoard.mockResolvedValue({
       id: 'board-1',
@@ -117,11 +126,20 @@ describe('BoardService', () => {
     });
     prisma.client.board.delete.mockResolvedValue(undefined);
 
-    await expect(
-      service.remove('user-1', 'board-1'),
-    ).resolves.toBeUndefined();
+    await expect(service.remove('user-1', 'board-1')).resolves.toBeUndefined();
     expect(prisma.client.board.delete).toHaveBeenCalledWith({
       where: { id: 'board-1' },
     });
+  });
+
+  it('does not delete a board the user cannot access', async () => {
+    boardAccessService.findAccessibleBoard.mockRejectedValue(
+      new NotFoundException('Board not found'),
+    );
+
+    await expect(service.remove('user-2', 'board-1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(prisma.client.board.delete).not.toHaveBeenCalled();
   });
 });
