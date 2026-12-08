@@ -72,6 +72,22 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
+  async logout(rawToken: string | undefined) {
+    if (!rawToken) return;
+
+    const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+
+    await this.prisma.client.refreshToken.updateMany({
+      where: {
+        tokenHash,
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
+    });
+  }
+
   async register(dto: RegisterDto) {
     const passwordHash = await argon2.hash(dto.password);
 
@@ -88,7 +104,7 @@ export class AuthService {
     };
   }
 
-  async refresh(rawToken: string) {
+  async refresh(rawToken: string | undefined) {
     if (!rawToken) {
       throw new UnauthorizedException('Missing refresh token');
     }
