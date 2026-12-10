@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { loginSchema, type LoginFormValues } from "../model/login-schema";
 import { axiosInstance } from "@/shared/api/axios-instance";
-import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
-  const [serverError, setServerError] = useState<string | null>(null);
-
   const router = useRouter();
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -52,7 +51,7 @@ export default function LoginForm() {
       <input
         id="password"
         type="password"
-        autoComplete="current-password"
+        autoComplete="currentPassword"
         {...register("password")}
       />
       {errors.password && <p>{errors.password.message}</p>}
