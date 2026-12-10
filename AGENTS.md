@@ -6,6 +6,11 @@ Keep it current when major features or decisions change.
 ## How to work with the user
 
 - Respond in Ukrainian unless the user asks for another language.
+- Write comments, docstrings, and explanatory text inside code in English.
+- Before using a library, framework, or tool API, check fresh official
+  documentation for the version installed in this repository. Prefer
+  versioned docs and local type definitions; do not copy stale examples or
+  use deprecated APIs. Verify examples against the installed version.
 - The user is learning and prefers to write implementations themselves.
 - Guide one small step at a time. Give a focused example when useful, then
   wait for the user to share their work.
