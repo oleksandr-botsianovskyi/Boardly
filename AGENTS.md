@@ -1,84 +1,90 @@
 # Boardly Agent Handoff
 
-This file gives a new coding assistant the project context and the preferred
-way to work with the user. Keep it current when major features or decisions
-change.
+This file records project context and the preferred way to work with the user.
+Keep it current when major features or decisions change.
 
 ## How to work with the user
 
 - Respond in Ukrainian unless the user asks for another language.
-- The user is learning and prefers to write the implementation themselves.
-- By default, guide one small step at a time: explain what to change, give a
-  focused example when useful, then wait for the user to share their work.
+- The user is learning and prefers to write implementations themselves.
+- Guide one small step at a time. Give a focused example when useful, then
+  wait for the user to share their work.
 - Do not create or edit code on the user's behalf unless they explicitly ask
-  for implementation. When they ask to check or run something, inspect the
-  relevant files and run the narrowest useful tests.
-- When reviewing, distinguish actual defects from optional improvements. Do
-  not invent issues or say there are minor issues without identifying them.
-- Avoid overwhelming the user with a full roadmap when they ask for the next
-  step. Give one actionable next step and explain why it comes next.
+  for implementation. When asked to implement or update tests, make the
+  requested changes and run the narrowest useful checks.
+- When reviewing, distinguish defects from optional improvements and identify
+  concrete issues.
+- Avoid a large roadmap when the user asks for the next step; give one
+  actionable step and why it comes next.
+- Do not open links in a browser unless the user explicitly asks. The user
+  opens links in their default browser.
 
 ## Project overview
 
-Boardly is a Kanban-style project management application in a pnpm monorepo:
+Boardly is an early MVP Kanban application in a pnpm monorepo:
 
 - `apps/api`: NestJS 12, TypeScript, Prisma 7, PostgreSQL.
 - `apps/web`: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4.
 - `compose.yaml`: local PostgreSQL, API, and web services.
 
-The project is an early MVP. The API has authentication and board, column,
-and task operations. The web app is still a placeholder; a shared Axios client
-has just been added.
+The API supports authentication, boards, columns, and tasks. The web app has
+the initial API/session scaffold; login and product UI are still in progress.
 
 ## User-approved web direction
 
-- Use Feature-Sliced Design (FSD) and avoid unnecessary abstractions.
-- Keep Next.js `src/app` route files thin; put reusable application code in
-  FSD layers such as `features`, `entities`, and `shared`.
+- Use Feature-Sliced Design (FSD) without unnecessary abstractions.
+- Keep `apps/web/src/app` route files thin; put reusable code in FSD layers
+  such as `features`, `entities`, and `shared`.
 - Do not create `src/pages` for the FSD pages layer: Next.js treats that path
   as its Pages Router.
-- Use Axios for API requests. A shared client already exists at
-  `apps/web/src/shared/api/axios-instance.ts`; it uses
-  `NEXT_PUBLIC_API_URL` (fallback `http://localhost:3001`) and
+- Use Axios for API requests. `apps/web/src/shared/api/axios-instance.ts`
+  uses `NEXT_PUBLIC_API_URL` (fallback `http://localhost:3001`) and
   `withCredentials: true`.
-- Authentication should use an HttpOnly cookie. The user chose this approach
-  instead of exposing or storing the access token in browser JavaScript.
+- Authentication uses HttpOnly cookies. Never expose or store access or
+  refresh tokens in browser JavaScript.
+- `react-hook-form`, `zod`, and `@hookform/resolvers` are installed in the web
+  package for form work.
 
-### Cookie authentication is not implemented yet
+## API authentication
 
-The current API still returns `accessToken` from `POST /auth/login`, and
-`JwtAuthGuard` currently accepts only an `Authorization: Bearer ...` header.
-The `cookie-parser` and `@types/cookie-parser` API dependencies are installed,
-but middleware and cookie-based authentication have not been wired up.
+Cookie authentication and refresh-token rotation are implemented:
 
-Before the web login flow can use the chosen cookie approach, guide the user
-through the API changes incrementally:
+- `POST /auth/register` creates an account.
+- `POST /auth/login` sets HttpOnly `accessToken` and `refreshToken` cookies;
+  token values are not returned in JSON.
+- `POST /auth/refresh` verifies the refresh cookie against its JWT signature
+  and database allowlist, revokes the old token, and rotates the pair in a
+  transaction.
+- `POST /auth/logout` revokes the refresh-cookie session and clears both
+  cookies.
+- `GET /auth/me` returns the authenticated user.
+- `JwtAuthGuard` checks the access cookie first and retains Bearer-header
+  support.
+- Refresh-token hashes use SHA-256 and a unique database index. Each token has
+  a unique JWT ID (`jti`). Only hashes are stored in PostgreSQL.
+- `cookie-parser` is registered in `main.ts`; CORS allows credentials from
+  `WEB_ORIGIN` (fallback `http://localhost:3000`).
+- `JWT_REFRESH_SECRET` must be set. `JWT_REFRESH_EXPIRES_IN` is seconds and
+  defaults to `604800` (7 days) when unset. A blank value is invalid.
 
-1. Register `cookie-parser` middleware in `apps/api/src/main.ts`.
-2. Set an HttpOnly cookie on login; do not return the token in the response.
-3. Teach `JwtAuthGuard` to read and verify the cookie while preserving bearer
-   auth if backward compatibility is desired.
-4. Configure credentialed CORS for the web origin.
-5. Add a way to check the current session and clear the cookie on logout.
-6. Add tests for cookie login, authenticated requests, and logout.
+`RefreshToken` is related to `User` with cascade delete. Its token hash is
+unique and `userId` is indexed.
 
-Do not silently implement these changes for the user; explain one step and let
-them write it unless they explicitly request implementation.
+## API documentation
 
-## What is implemented
+Nest Swagger/OpenAPI is installed and configured in `apps/api/src/main.ts`.
+Outside production, the UI is served at `/api/docs` and the JSON document at
+`/api/docs-json`. The docs include Auth, Boards, Columns, and Tasks tags,
+cookie security schemes, and request DTO schemas.
 
-### API authentication
-
-- `POST /auth/register`
-- `POST /auth/login` (currently returns a JWT in JSON)
-- JWT-protected routes use `JwtAuthGuard`.
+## Implemented API resources
 
 ### Boards and columns
 
 - Authenticated board CRUD under `/board`.
 - Authenticated column CRUD under `/board/:boardId/columns`.
-- Board and column access is checked through the shared access services.
-- Columns record their creator.
+- Board and column access is checked through access services.
+- Columns record their creator and are ordered by position.
 
 ### Tasks
 
@@ -88,20 +94,39 @@ Task endpoints are nested under
 - `POST` create, `GET` list, `GET :taskId`, `PATCH :taskId`, `DELETE :taskId`.
 - `PATCH :taskId/move` moves/reorders a task with `targetColumnId` and
   `position` from `MoveTaskDto`.
-- Move checks access to the source and destination columns, validates task
-  membership and position, and updates order in a Prisma transaction.
+- Move checks source and destination access, task membership, and position,
+  then updates order in a Prisma transaction.
 
 ## Current web state
 
-- `apps/web/src/app/page.tsx` is an empty placeholder.
-- `apps/web/src/shared/api/axios-instance.ts` is the only initial FSD/API
-  scaffold.
-- Axios is installed in `apps/web`.
-- No login, registration, boards, or task UI exists yet.
+- `apps/web/src/app/page.tsx` renders `features/auth/ui/auth-session.tsx`.
+- `entities/user/api/get-current-user.ts` calls `GET /auth/me` through the
+  shared Axios client.
+- The session component displays the signed-in user or handles a `401` as a
+  signed-out state.
+- No login or registration form exists yet. The form libraries are installed,
+  but a login Zod schema and React Hook Form UI have not been added.
+- Next useful web step: create the login schema under
+  `src/features/auth/model/`, then use it in the login form and call
+  `POST /auth/login` through Axios.
 
-## Useful commands
+## Tests and checks
 
-Run from the repository root:
+API unit tests cover the services, access checks, controllers, auth guard, and
+exception handling. API E2E tests cover auth cookie lifecycle, `/auth/me`, and
+task movement, plus unauthenticated requests.
+
+Last known checks after the test audit and Swagger changes:
+
+- API lint passed.
+- API build passed.
+- API unit tests: 81 passed.
+- API E2E tests: 12 passed before the Swagger setup was added to `main.ts`;
+  rerun them after changes that affect app bootstrap or routes.
+- Web lint and `tsc --noEmit` passed after the session scaffold was added.
+- There is no web test script yet.
+
+Useful commands from the repository root:
 
 ```bash
 pnpm --filter @boardly/api build
@@ -112,13 +137,7 @@ pnpm --filter @boardly/web build
 pnpm --filter @boardly/web lint
 ```
 
-The last known API checks after task movement were passing: 55 unit tests,
-10 E2E tests, build, and lint. Re-run checks after relevant changes; the web
-build/lint have not yet been rerun after adding the Axios client.
-
 ## Documentation note
 
-The root `README.md` has stale status text saying the task API and web
-interface are not implemented. The API README may also lag behind current
-routes. Do not treat those status statements as authoritative without checking
-the source.
+The root `README.md` may have stale status text about implemented API routes or
+the web interface. Check source code before relying on those statements.
